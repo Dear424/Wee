@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com;">
+<meta name="theme-color" content="#0d0d0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ຄືນນີ້">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <title>ຄືນນີ້</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,12 +46,15 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px s
 .btn.danger{color:var(--danger);border-color:#3a2020;background:transparent}
 .btn.sm{padding:4px 10px;font-size:.82rem}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.bell{position:relative}
+.badge{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:99px;background:#e8452a;color:#fff;font-size:.68rem;line-height:17px;text-align:center;padding:0 4px}
 
 main{max-width:720px;margin:0 auto;padding:16px}
 .view{display:none}.view.on{display:block}
 
 .feed-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:16px;gap:12px}
-.tabs{display:flex;gap:20px}
+.tabs{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.tab{white-space:nowrap}
 .tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 2px;color:var(--mute);font-size:.94rem;font-weight:600}
 .tab.on{color:#fff;border-bottom-color:#fff}
 .search-box{display:none;margin-bottom:16px}
@@ -61,9 +71,9 @@ main{max-width:720px;margin:0 auto;padding:16px}
 .story h2:hover{color:#d4d4d8}
 .excerpt{color:#b4b4be;font-size:.94rem;margin:0 0 14px;white-space:pre-line}
 .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-size:.84rem;color:var(--mute)}
-.foot-btns{display:flex;gap:14px}
+.foot-btns{display:flex;gap:14px;align-items:center}
 .act{background:none;border:0;padding:0;color:var(--mute);display:inline-flex;align-items:center;gap:5px;font-size:.84rem}
-.act:hover,.act.on{color:#fff}
+.act:hover{color:#fff}
 
 .prof-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px}
 .prof-head{display:flex;gap:16px;align-items:flex-start}
@@ -100,6 +110,7 @@ textarea.inp{min-height:140px;resize:vertical;line-height:1.7}
 }
 
 .cm-item{border-top:1px solid var(--line);padding:10px 0;font-size:.9rem}
+.cm-item.pend{opacity:.55}
 .cm-head{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute);margin-bottom:3px}
 
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
@@ -110,11 +121,31 @@ nav.bottom button.on{color:#fff;font-weight:600}
 .list li{margin-bottom:8px}
 .footnote{margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:.78rem;color:var(--dim)}
 
-.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#27272e;border:1px solid #3f3f4a;color:#fff;padding:8px 16px;border-radius:var(--r);font-size:.86rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#27272e;border:1px solid #3f3f4a;color:#fff;padding:8px 16px;border-radius:var(--r);font-size:.86rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:80;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
+
+/* ===== ระบบไฟ 1-5 (Hold & Slide) ===== */
+.fire-btn{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;gap:6px}
+.fire-btn svg{width:18px;height:18px;fill:none;stroke:#6b6b76;stroke-width:1.7;transition:all .15s}
+.fire-btn .mine{min-width:.6em;font-weight:700}
+.fire-btn.on svg{fill:url(#fireGrad);stroke:#ff7a35;filter:drop-shadow(0 0 5px rgba(255,90,30,.85))}
+.fire-btn.on .mine{color:#ff9a4d}
+.fire-btn.pop svg{animation:fshake .3s}
+.fire-pop{position:fixed;z-index:70;display:none;gap:2px;padding:6px 8px;background:var(--panel2);border:1px solid #3f3f4a;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.6);touch-action:none}
+.fire-pop.on{display:flex;animation:fpin .14s ease-out}
+.fp{position:relative;width:44px;height:42px;display:grid;place-items:center;border:0;background:none;padding:0;transition:transform .12s}
+.fp svg{width:30px;height:30px;fill:none;stroke:#6b6b76;stroke-width:1.7;pointer-events:none;transition:all .12s}
+.fp.lit svg{fill:url(#fireGrad);stroke:#ff7a35;filter:drop-shadow(0 0 6px rgba(255,90,30,.85))}
+.fp.cur{transform:translateY(-8px) scale(1.4)}
+.fp.cur svg{animation:fshake .25s}
+.fp.cur::after{content:attr(data-lv);position:absolute;top:-16px;font-size:.78rem;font-weight:700;color:#ffb02e}
+@keyframes fshake{25%{rotate:-9deg}75%{rotate:9deg}}
+@keyframes fpin{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.fire-btn.pop svg,.fp.cur svg,.fire-pop.on{animation:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="fireGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3b1d"/><stop offset="1" stop-color="#ffb02e"/></linearGradient></defs></svg>
 
 <header>
   <div class="bar">
@@ -136,8 +167,9 @@ nav.bottom button.on{color:#fff;font-weight:600}
         <button class="tab on" data-cat="">ທັງໝົດ</button>
         <button class="tab" data-cat="ເລື່ອງຜີ">ເລື່ອງຜີ</button>
         <button class="tab" data-cat="ລະບາຍໃຈ">ລະບາຍໃຈ</button>
+        <button class="tab" data-cat="@hot">ຮ້ອນແຮງ</button>
       </div>
-      <button class="btn ghost sm" id="toggleSearch" aria-label="ຄົ້ນຫາ">ຄົ້ນຫາ</button>
+      <div style="display:flex;flex:none"><button class="btn ghost sm" data-random="1">ສຸ່ມ</button><button class="btn ghost sm" id="toggleSearch" aria-label="ຄົ້ນຫາ">ຄົ້ນຫາ</button></div>
     </div>
     <div class="search-box" id="searchBox">
       <input class="inp" id="searchInp" type="search" maxlength="60" placeholder="ພິມຄຳຄົ້ນຫາຊື່ເລື່ອງ ຫຼື ນັກຂຽນ...">
@@ -167,7 +199,7 @@ nav.bottom button.on{color:#fff;font-weight:600}
         “ຄືນນີ້” ແມ່ນພື້ນທີ່ສຳລັບຄົນລາວທຸກແຂວງ ທີ່ມັກການເລົ່າເລື່ອງລຶກລັບ, ປະສົບການຫຼອນທີ່ພົບພໍ້ມາ ຫຼື ຕ້ອງການບ່ອນລະບາຍຄວາມຮູ້ສຶກໃນໃຈຢ່າງປອດໄພ ແລະ ໃຫ້ກຽດເຊິ່ງກັນແລະກັນ.
       </p>
       <p style="color:#c4c4cc;margin:0">
-        ຜູ້ອ່ານສາມາດເຂົ້າມາອ່ານໄດ້ທັນທີ ໂດຍບໍ່ຕ້ອງສະໝັກສະມາຊິກ. ສຳລັບນັກຂຽນ ແລະ ຜູ້ທີ່ຢາກແບ່ງປັນເລື່ອງລາວ ສາມາດສະໝັກສະມາຊິກເພື່ອສ້າງນາມປາກກາ, ສະສົມຄະແນນກະໂຫຼກຈາກຜູ້ອ່ານ, ຝາກຊ່ອງທາງຕິດຕໍ່ຮັບງານ ຫຼື ເລືອກໂພສຕ໌ແບບບໍ່ລະບຸຕົວຕົນໄດ້ຕາມຕ້ອງການ.
+        ຜູ້ອ່ານສາມາດເຂົ້າມາອ່ານໄດ້ທັນທີ ໂດຍບໍ່ຕ້ອງສະໝັກສະມາຊິກ. ສຳລັບນັກຂຽນ ແລະ ຜູ້ທີ່ຢາກແບ່ງປັນເລື່ອງລາວ ສາມາດສະໝັກສະມາຊິກເພື່ອສ້າງນາມປາກກາ, ສະສົມໄຟຈາກຜູ້ອ່ານ, ຝາກຊ່ອງທາງຕິດຕໍ່ຮັບງານ ຫຼື ເລືອກໂພສຕ໌ແບບບໍ່ລະບຸຕົວຕົນໄດ້ຕາມຕ້ອງການ.
       </p>
       <div class="footnote">ພັດທະນາ ແລະ ດູແລລະບົບໂດຍ ດີ້ · yennijergun@gmail.com</div>
     </div>
@@ -218,6 +250,36 @@ nav.bottom button.on{color:#fff;font-weight:600}
 
 <div class="modal" id="readerModal" role="dialog" aria-modal="true">
   <div class="modal-box" id="readerContent"></div>
+</div>
+
+<div class="modal" id="notifModal" role="dialog" aria-modal="true">
+  <div class="modal-box" id="notifContent" style="max-width:480px"></div>
+</div>
+
+<div class="modal" id="reportModal" role="dialog" aria-modal="true">
+  <div class="modal-box" style="max-width:420px">
+    <div class="row" style="margin-bottom:12px">
+      <h3 style="font:700 1.15rem var(--serif);margin:0">ລາຍງານເລື່ອງນີ້</h3>
+      <button class="btn sm" type="button" data-close="reportModal">ປິດ</button>
+    </div>
+    <form id="reportForm">
+      <div class="fld">
+        <label for="rpReason">ເຫດຜົນ</label>
+        <select class="inp" id="rpReason">
+          <option>ເນື້ອຫາ 18+ / ລາມົກ</option>
+          <option>ສະແປມ / ໂຄສະນາ / ລິ້ງຫຼອກລວງ</option>
+          <option>ຂົ່ມຂູ່ / ດູຖູກ / ໃສ່ຮ້າຍ</option>
+          <option>ເປີດເຜີຍຂໍ້ມູນສ່ວນຕົວ</option>
+          <option>ອື່ນໆ</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label for="rpDetail">ລາຍລະອຽດເພີ່ມເຕີມ (ທາງເລືອກ)</label>
+        <textarea class="inp" id="rpDetail" maxlength="500" style="min-height:80px"></textarea>
+      </div>
+      <button class="btn p" type="submit" id="rpBtn">ສົ່ງລາຍງານ</button>
+    </form>
+  </div>
 </div>
 
 <div class="modal" id="composerModal" role="dialog" aria-modal="true">
@@ -285,6 +347,7 @@ nav.bottom button.on{color:#fff;font-weight:600}
         <label for="authPass">ລະຫັດຜ່ານ (ຢ່າງໜ້ອຍ 6 ຕົວອັກສອນ)</label>
         <input class="inp" id="authPass" type="password" required minlength="6" maxlength="64">
       </div>
+      <div id="tsBox" style="margin-bottom:12px"></div>
       <button class="btn p" style="width:100%" type="submit" id="authSubmitBtn">ເຂົ້າສູ່ລະບົບ</button>
     </form>
     <div style="margin-top:12px;text-align:center;font-size:.86rem;color:var(--mute)">
@@ -302,15 +365,26 @@ nav.bottom button.on{color:#fff;font-weight:600}
   const CFG = Object.assign({
     SUPABASE_URL: "",
     SUPABASE_ANON_KEY: "",
-    PAGE_SIZE: 8,
+    PAGE_SIZE: 15,
     POST_COOLDOWN_MS: 30000,
-    COMMENT_COOLDOWN_MS: 8000
+    COMMENT_COOLDOWN_MS: 8000,
+    TTL_FEED: 90000,      // หน้าแรก / รายการ: 90 วินาที
+    TTL_DETAIL: 300000,   // รายละเอียดเรื่อง / คอมเมนต์ / โปรไฟล์: 5 นาที
+    TTL_NOTIF: 120000     // แจ้งเตือน: 2 นาที
   }, window.KH_CONFIG || {});
 
-  // ตัด /rest/v1/ และเครื่องหมาย / ท้ายลิงก์ออกอัตโนมัติ
-  CFG.SUPABASE_URL = CFG.SUPABASE_URL.trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
-
+  CFG.SUPABASE_URL = String(CFG.SUPABASE_URL).trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
   const HAS_CLOUD = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && CFG.SUPABASE_URL.startsWith("http"));
+
+  const $ = id => document.getElementById(id);
+  const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+  // คอลัมน์ที่ดึงจริง (Selective Queries)
+  const COLS = {
+    story: "id,author_id,author_name,anon,province,category,title,body,skulls,created_at",
+    comment: "id,author_id,author_name,text,created_at",
+    profile: "id,name,province,bio,avatar,contacts"
+  };
 
   const Sec = {
     esc(str) {
@@ -366,7 +440,45 @@ nav.bottom button.on{color:#fff;font-weight:600}
   }
 
   /* =========================================================================
-     SUPABASE REST & AUTH CLIENT (Zero-SDK Ultra-Light)
+     CACHE (LocalStorage + TTL) & REQUEST DEDUPLICATION
+     ========================================================================= */
+  const Cache = {
+    P: "kh_c_",
+    get(key, ttl) {
+      try {
+        const o = JSON.parse(localStorage.getItem(this.P + key));
+        if (o && Date.now() - o.t < ttl) return o.v;
+      } catch {}
+      return null;
+    },
+    set(key, v) {
+      try { localStorage.setItem(this.P + key, JSON.stringify({ t: Date.now(), v })); }
+      catch { this.bust(""); }   // เต็มโควตา → ล้างแคชทั้งหมด
+    },
+    bust(...prefixes) {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(this.P) && prefixes.some(p => k.startsWith(this.P + p))) localStorage.removeItem(k);
+      }
+    }
+  };
+
+  const inflight = new Map();
+  function once(key, fn) {
+    if (inflight.has(key)) return inflight.get(key);
+    const p = fn().finally(() => inflight.delete(key));
+    inflight.set(key, p);
+    return p;
+  }
+  // อ่านแคชก่อน ถ้าไม่มี/หมดอายุ → ยิง Request (รวม Request ซ้ำเป็นอันเดียว) แล้วเก็บแคช
+  function cq(key, ttl, fn) {
+    const c = Cache.get(key, ttl);
+    if (c !== null) return Promise.resolve(c);
+    return once(key, async () => { const v = await fn(); Cache.set(key, v); return v; });
+  }
+
+  /* =========================================================================
+     SUPABASE REST & AUTH CLIENT (Zero-SDK)
      ========================================================================= */
   const SB = {
     token: null,
@@ -394,12 +506,11 @@ nav.bottom button.on{color:#fff;font-weight:600}
       localStorage.removeItem("kh_sb_session");
     },
     headers(auth = false) {
-      const h = {
+      return {
         "apikey": CFG.SUPABASE_ANON_KEY,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + (auth && this.token ? this.token : CFG.SUPABASE_ANON_KEY)
       };
-      h["Authorization"] = "Bearer " + (auth && this.token ? this.token : CFG.SUPABASE_ANON_KEY);
-      return h;
     },
     async authReq(path, body) {
       const res = await fetch(`${CFG.SUPABASE_URL}/auth/v1/${path}`, {
@@ -411,16 +522,18 @@ nav.bottom button.on{color:#fff;font-weight:600}
       if (!res.ok) throw new Error(json.error_description || json.msg || json.message || "Auth error");
       return json;
     },
-    async db(table, { method = "GET", query = "", body = null, auth = false, prefer = "return=representation" } = {}) {
+    async db(table, { method = "GET", query = "", body = null, auth = false, prefer = "" } = {}) {
       const headers = this.headers(auth);
-      if (prefer) headers["Prefer"] = prefer;
+      if (method !== "GET") headers["Prefer"] = prefer || "return=representation";
       const res = await fetch(`${CFG.SUPABASE_URL}/rest/v1/${table}${query}`, {
         method,
         headers,
         body: body ? JSON.stringify(body) : null
       });
       if (res.status === 204) return [];
-      const json = await res.json();
+      const text = await res.text();
+      let json = [];
+      try { json = text ? JSON.parse(text) : []; } catch {}
       if (!res.ok) {
         if (res.status === 401) this.clearSession();
         throw new Error(json.message || "Database error");
@@ -430,51 +543,42 @@ nav.bottom button.on{color:#fff;font-weight:600}
   };
 
   /* =========================================================================
-     APPLICATION STATE & STORE
+     STORE
      ========================================================================= */
   const Store = {
-    stories: [],
+    known: {},        // id -> story (ออบเจ็กต์กลาง ใช้ร่วมกันทุกหน้า)
     profiles: {},
-    commentsByStory: {},
     myProfile: null,
-    skulledIds: new Set(),
+    myScores: {},     // storyId -> 1..5 (ไฟที่ฉันให้)
+
+    reg(rows) {
+      return (rows || []).map(r => {
+        const k = this.known[r.id];
+        if (k) { Object.assign(k, r); return k; }
+        return (this.known[r.id] = r);
+      });
+    },
+    saveScores() { try { localStorage.setItem("kh_fire", JSON.stringify(this.myScores)); } catch {} },
 
     async init() {
       SB.init();
       try {
-        this.skulledIds = new Set(JSON.parse(localStorage.getItem("kh_skulls") || "[]"));
+        const raw = localStorage.getItem("kh_fire");
+        if (raw) this.myScores = JSON.parse(raw) || {};
+        else { // ย้ายข้อมูลกะโหลกเดิมมาเป็น 1 ไฟ
+          for (const id of JSON.parse(localStorage.getItem("kh_skulls") || "[]")) this.myScores[id] = 1;
+          this.saveScores();
+        }
       } catch {}
-
-      if (!HAS_CLOUD) return;
-
-      await this.refreshFeed();
-      if (SB.user) {
-        await this.loadMyProfile();
-      }
-    },
-
-    async refreshFeed() {
-      if (!HAS_CLOUD) return;
-      const [stories, comments] = await Promise.all([
-        SB.db("kn_stories", { query: "?select=*&order=created_at.desc&limit=100" }),
-        SB.db("kn_comments", { query: "?select=*&order=created_at.asc&limit=500" })
-      ]);
-      this.stories = stories || [];
-      this.commentsByStory = {};
-      for (const c of (comments || [])) {
-        if (!this.commentsByStory[c.story_id]) this.commentsByStory[c.story_id] = [];
-        this.commentsByStory[c.story_id].push(c);
-      }
+      if (HAS_CLOUD && SB.user) await this.loadMyProfile();
     },
 
     async loadMyProfile() {
       if (!SB.user) { this.myProfile = null; return null; }
-      const rows = await SB.db("kn_profiles", { query: `?id=eq.${SB.user.id}&select=*` });
+      const rows = await SB.db("kn_profiles", { query: `?id=eq.${SB.user.id}&select=${COLS.profile}` });
       if (rows && rows.length) {
         this.myProfile = rows[0];
-        this.profiles[this.myProfile.id] = this.myProfile;
       } else {
-        // Auto-create profile row on first login
         const fallbackName = Sec.cleanText(SB.user.user_metadata?.name || SB.user.email.split("@")[0], 32);
         const created = await SB.db("kn_profiles", {
           method: "POST",
@@ -482,19 +586,160 @@ nav.bottom button.on{color:#fff;font-weight:600}
           body: { id: SB.user.id, name: fallbackName, province: "", bio: "", avatar: "", contacts: [] }
         });
         this.myProfile = created[0];
-        this.profiles[this.myProfile.id] = this.myProfile;
       }
+      this.profiles[this.myProfile.id] = this.myProfile;
       return this.myProfile;
     },
 
-    async fetchAuthorProfile(authorId) {
-      if (this.profiles[authorId]) return this.profiles[authorId];
-      const rows = await SB.db("kn_profiles", { query: `?id=eq.${encodeURIComponent(authorId)}&select=*` });
-      if (rows && rows.length) {
-        this.profiles[authorId] = rows[0];
-        return rows[0];
+    async fetchAuthorProfile(id) {
+      if (this.myProfile && this.myProfile.id === id) return this.myProfile;
+      const rows = await cq("pf:" + id, CFG.TTL_DETAIL, () =>
+        SB.db("kn_profiles", { query: `?id=eq.${encodeURIComponent(id)}&select=${COLS.profile}` }));
+      return rows && rows[0] ? rows[0] : null;
+    },
+
+    async fetchStory(id) {
+      if (this.known[id]) return this.known[id];
+      const rows = await cq("st:" + id, CFG.TTL_DETAIL, () =>
+        SB.db("kn_stories", { query: `?select=${COLS.story}&id=eq.${encodeURIComponent(id)}` }));
+      return rows && rows[0] ? this.reg(rows)[0] : null;
+    },
+
+    fetchComments(id) {
+      return cq("cm:" + id, CFG.TTL_DETAIL, () =>
+        SB.db("kn_comments", { query: `?select=${COLS.comment}&story_id=eq.${encodeURIComponent(id)}&order=created_at.asc&limit=200` }));
+    },
+
+    async storiesOf(authorId, onlyPublic) {
+      const key = (onlyPublic ? "as:" : "ms:") + authorId;
+      const rows = await cq(key, CFG.TTL_FEED, () =>
+        SB.db("kn_stories", { query: `?select=${COLS.story}&author_id=eq.${encodeURIComponent(authorId)}${onlyPublic ? "&anon=eq.false" : ""}&order=created_at.desc&limit=50` }));
+      return this.reg(rows);
+    }
+  };
+
+  /* =========================================================================
+     FEED (Pagination ด้วย offset/limit = .range())
+     ========================================================================= */
+  const Feed = {
+    items: [], counts: {}, more: false, busy: false, err: false, seq: 0,
+
+    async load(reset) {
+      if (!HAS_CLOUD) return UI.renderFeed();
+      const my = ++this.seq;
+      if (reset) { this.items = []; this.counts = {}; this.more = false; }
+      const off = this.items.length;
+      const P = CFG.PAGE_SIZE;
+      this.busy = true; this.err = false;
+      UI.renderFeed();
+
+      const f = [];
+      if (UI.cat && UI.cat !== "@hot") f.push("category=eq." + encodeURIComponent(UI.cat));
+      const term = UI.query.replace(/[,()*%\\:"]/g, " ").trim();
+      if (term) {
+        const e = encodeURIComponent("*" + term + "*");
+        f.push(`or=(title.ilike.${e},and(anon.eq.false,author_name.ilike.${e}))`);
       }
-      return null;
+
+      try {
+        const res = await cq(`feed:${UI.cat}:${term}:${off}`, CFG.TTL_FEED, async () => {
+          const rows = await SB.db("kn_stories", {
+            query: `?select=${COLS.story}&order=${UI.cat === "@hot" ? "skulls.desc,created_at.desc" : "created_at.desc"}${f.length ? "&" + f.join("&") : ""}&offset=${off}&limit=${P + 1}`
+          });
+          const counts = {};
+          const page = rows.slice(0, P);
+          if (page.length) {
+            const cs = await SB.db("kn_comments", {
+              query: `?select=story_id&story_id=in.(${page.map(r => r.id).join(",")})&limit=2000`
+            });
+            cs.forEach(c => { counts[c.story_id] = (counts[c.story_id] || 0) + 1; });
+          }
+          return { rows, counts };
+        });
+        if (my !== this.seq) return;   // มีคำขอใหม่กว่า → ทิ้งผลเก่า
+        const have = new Set(this.items.map(s => s.id));
+        Store.reg(res.rows.slice(0, P)).forEach(s => { if (!have.has(s.id)) this.items.push(s); });
+        Object.assign(this.counts, res.counts);
+        this.more = res.rows.length > P;
+      } catch {
+        if (my !== this.seq) return;
+        this.err = true;
+      }
+      this.busy = false;
+      UI.renderFeed();
+    }
+  };
+
+  /* =========================================================================
+     NOTIFICATIONS (ไม่ต้องแก้ฐานข้อมูล: เทียบคอมเมนต์ใหม่ + ยอดไฟที่เพิ่มขึ้น)
+     ========================================================================= */
+  const Notif = {
+    items: [], mine: [], n: 0,
+    keys() { const id = Store.myProfile.id; return { seen: "kh_nseen_" + id, snap: "kh_nsnap_" + id }; },
+    getSnap() { try { return JSON.parse(localStorage.getItem(this.keys().snap) || "null"); } catch { return null; } },
+    adjust(id, d) {
+      if (!Store.myProfile) return;
+      const s = this.getSnap(); if (!s) return;
+      s[id] = (s[id] || 0) + d;
+      localStorage.setItem(this.keys().snap, JSON.stringify(s));
+    },
+    async check() {
+      const me = Store.myProfile;
+      if (!me || !HAS_CLOUD) { this.n = 0; this.items = []; UI.renderBell(); return; }
+      const k = this.keys();
+      let seen = localStorage.getItem(k.seen);
+      if (!seen) { seen = new Date().toISOString(); localStorage.setItem(k.seen, seen); }
+      try {
+        const d = await cq(`nt:${me.id}:${seen}`, CFG.TTL_NOTIF, async () => {
+          const mine = await SB.db("kn_stories", { query: `?select=id,title,skulls&author_id=eq.${me.id}&order=created_at.desc&limit=50` });
+          let cms = [];
+          if (mine.length) {
+            cms = await SB.db("kn_comments", {
+              query: `?select=id,story_id,author_name,text,created_at&story_id=in.(${mine.map(x => x.id).join(",")})&author_id=neq.${me.id}&created_at=gt.${encodeURIComponent(seen)}&order=created_at.desc&limit=20`
+            });
+          }
+          return { mine, cms };
+        });
+        let snap = this.getSnap();
+        if (!snap) {
+          snap = {}; d.mine.forEach(x => { snap[x.id] = x.skulls || 0; });
+          localStorage.setItem(k.snap, JSON.stringify(snap));
+        }
+        const items = [];
+        d.cms.forEach(c => {
+          const st = d.mine.find(x => x.id === c.story_id);
+          items.push({ t: "c", id: c.story_id, title: st ? st.title : "", who: c.author_name, text: c.text });
+        });
+        d.mine.forEach(x => {
+          const dl = (x.skulls || 0) - (snap[x.id] ?? (x.skulls || 0));
+          if (dl > 0) items.push({ t: "f", id: x.id, title: x.title, d: dl });
+        });
+        this.items = items; this.mine = d.mine; this.n = items.length;
+      } catch {}
+      UI.renderBell();
+    },
+    async open() {
+      if (!Store.myProfile) return;
+      UI.openModal("notifModal");
+      $("notifContent").innerHTML = `<div style="color:var(--mute)">ກຳລັງໂຫຼດ...</div>`;
+      await this.check();
+      const it = this.items;
+      $("notifContent").innerHTML = `
+        <div class="row" style="margin-bottom:10px">
+          <h3 style="font:700 1.1rem var(--serif);margin:0">ແຈ້ງເຕືອນ</h3>
+          <button class="btn sm" type="button" data-close="notifModal">ປິດ</button>
+        </div>` + (it.length ? it.map(n => `
+        <div class="cm-item" data-read="${Sec.esc(n.id)}" style="cursor:pointer">
+          ${n.t === "c"
+            ? `<b>${Sec.esc(n.who)}</b> ຄິດເຫັນໃນ “${Sec.esc(n.title)}”<div style="color:var(--mute);font-size:.84rem">${Sec.esc(String(n.text).slice(0, 80))}</div>`
+            : `🔥 ມີຄົນໃຫ້ໄຟ +${n.d} ໃນ “${Sec.esc(n.title)}”`}
+        </div>`).join("") : `<div style="color:var(--mute)">ຍັງບໍ່ມີການແຈ້ງເຕືອນໃໝ່</div>`);
+      // ทำเครื่องหมายว่าอ่านแล้ว
+      const k = this.keys();
+      localStorage.setItem(k.seen, new Date().toISOString());
+      const snap = {}; this.mine.forEach(x => { snap[x.id] = x.skulls || 0; });
+      localStorage.setItem(k.snap, JSON.stringify(snap));
+      this.n = 0; UI.renderBell();
     }
   };
 
@@ -504,11 +749,11 @@ nav.bottom button.on{color:#fff;font-weight:600}
   const UI = {
     cat: "",
     query: "",
-    visibleCount: CFG.PAGE_SIZE,
     authMode: "login",
+    openId: null,
 
     toast(msg) {
-      const el = document.getElementById("toast");
+      const el = $("toast");
       el.textContent = msg;
       el.classList.add("on");
       clearTimeout(this._tt);
@@ -517,83 +762,134 @@ nav.bottom button.on{color:#fff;font-weight:600}
 
     go(viewName) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
-      const target = document.getElementById("view-" + viewName);
+      const target = $("view-" + viewName);
       if (target) target.classList.add("on");
       document.querySelectorAll("[data-nav]").forEach(el => {
         el.classList.toggle("on", el.dataset.nav === viewName);
       });
       window.scrollTo(0, 0);
-      if (viewName === "feed") this.renderFeed();
+      if (viewName === "feed") {
+        if (HAS_CLOUD && !Feed.items.length && !Feed.busy && !Feed.err) Feed.load(true);
+        else this.renderFeed();
+      }
       if (viewName === "profile") this.renderMyProfile();
     },
 
-    openModal(id) { document.getElementById(id).classList.add("open"); },
-    closeModal(id) { document.getElementById(id).classList.remove("open"); },
+    openModal(id) { $(id).classList.add("open"); },
+
+    async randomStory() {
+      if (!HAS_CLOUD) return;
+      try {
+        const ids = await cq("feed:ids", CFG.TTL_FEED, () => SB.db("kn_stories", { query: "?select=id&order=created_at.desc&limit=100" }));
+        if (!ids.length) return this.toast("ຍັງບໍ່ມີເລື່ອງເລົ່າ");
+        this.openReader(ids[Math.floor(Math.random() * ids.length)].id);
+      } catch { this.toast("ໂຫຼດບໍ່ສຳເລັດ"); }
+    },
+    closeModal(id) {
+      $(id).classList.remove("open");
+      if (id === "readerModal") this.openId = null;
+    },
 
     renderHeader() {
-      const box = document.getElementById("headerActions");
+      const box = $("headerActions");
       const me = Store.myProfile;
       if (me) {
         box.innerHTML = `
+          <button class="btn sm bell" id="btnBell" aria-label="ແຈ້ງເຕືອນ">🔔<span class="badge" id="bellBadge" style="display:none"></span></button>
           <button class="btn sm" id="btnOpenWrite">ຂຽນເລື່ອງ</button>
           <button class="btn p sm" id="btnMyProf">${Sec.esc(me.name)}</button>
         `;
-        document.getElementById("btnOpenWrite").onclick = () => this.openModal("composerModal");
-        document.getElementById("btnMyProf").onclick = () => this.go("profile");
+        $("btnBell").onclick = () => Notif.open();
+        $("btnOpenWrite").onclick = () => this.openModal("composerModal");
+        $("btnMyProf").onclick = () => this.go("profile");
+        this.renderBell();
       } else {
         box.innerHTML = `
           <button class="btn sm" id="btnLogin">ເຂົ້າສູ່ລະບົບ</button>
           <button class="btn p sm" id="btnReg">ສະໝັກ</button>
         `;
-        document.getElementById("btnLogin").onclick = () => this.openAuth("login");
-        document.getElementById("btnReg").onclick = () => this.openAuth("register");
+        $("btnLogin").onclick = () => this.openAuth("login");
+        $("btnReg").onclick = () => this.openAuth("register");
       }
+    },
+
+    renderBell() {
+      const b = $("bellBadge");
+      if (!b) return;
+      b.style.display = Notif.n > 0 ? "block" : "none";
+      b.textContent = Notif.n > 9 ? "9+" : Notif.n;
     },
 
     openAuth(mode) {
       this.authMode = mode;
       const isReg = mode === "register";
-      document.getElementById("authTitle").textContent = isReg ? "ສະໝັກສະມາຊິກ" : "ເຂົ້າສູ່ລະບົບ";
-      document.getElementById("authSubmitBtn").textContent = isReg ? "ສ້າງບັນຊີ" : "ເຂົ້າສູ່ລະບົບ";
-      document.getElementById("regNameWrap").style.display = isReg ? "block" : "none";
-      document.getElementById("authName").required = isReg;
-      document.getElementById("switchAuthMode").textContent = isReg
+      $("authTitle").textContent = isReg ? "ສະໝັກສະມາຊິກ" : "ເຂົ້າສູ່ລະບົບ";
+      $("authSubmitBtn").textContent = isReg ? "ສ້າງບັນຊີ" : "ເຂົ້າສູ່ລະບົບ";
+      $("regNameWrap").style.display = isReg ? "block" : "none";
+      $("authName").required = isReg;
+      $("switchAuthMode").textContent = isReg
         ? "ມີບັນຊີແລ້ວ? ເຂົ້າສູ່ລະບົບ"
         : "ຍັງບໍ່ມີບັນຊີ? ສະໝັກສະມາຊິກ";
       this.openModal("authModal");
+      TS.mount();
     },
 
-    skullIcon(filled = false) {
-      return `<svg width="15" height="15" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8c0 2.8 1.4 5.2 3.5 6.6V20a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2.4A8 8 0 0 0 20 11a8 8 0 0 0-8-8Z"/><circle cx="9" cy="11" r="1.3"/><circle cx="15" cy="11" r="1.3"/><path d="M10 18v3M14 18v3"/></svg>`;
+    /* ---------- ไฟ ---------- */
+    fireIcon() {
+      return `<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M12 2.5c.8 3.2 5.2 5.3 5.2 10a5.2 5.2 0 0 1-10.4 0c0-2.1 1-3.4 2.1-4.5.1 1.4.8 2.3 1.6 2.8C10.2 7.8 10.7 4.8 12 2.5Z"/></svg>`;
+    },
+    fireBtnHtml(s, extra = "") {
+      const sc = Store.myScores[s.id] || 0;
+      return `<button class="act fire-btn ${sc ? "on" : ""} ${extra}" data-fire="${Sec.esc(s.id)}" aria-label="ໃຫ້ໄຟ">${this.fireIcon()}<span class="mine">${sc || ""}</span><span>${s.skulls || 0}</span></button>`;
+    },
+    refreshFire(s, pulse) {
+      document.querySelectorAll(`[data-fire="${CSS.escape(s.id)}"]`).forEach(b => {
+        b.outerHTML = this.fireBtnHtml(s, pulse ? "pop" : "");
+      });
+    },
+    async setScore(id, lv) {
+      const s = Store.known[id];
+      if (!s) return;
+      const old = Store.myScores[id] || 0;
+      const next = lv === old ? 0 : lv;          // แตะระดับเดิมซ้ำ = ยกเลิก
+      const prev = s.skulls || 0;
+      s.skulls = Math.max(0, prev + next - old);
+      if (next) Store.myScores[id] = next; else delete Store.myScores[id];
+      Store.saveScores();
+      this.refreshFire(s, !!next);
+      if (!HAS_CLOUD) return;
+      try {
+        await SB.db("kn_stories", { method: "PATCH", query: `?id=eq.${encodeURIComponent(id)}`, body: { skulls: s.skulls } });
+        Cache.bust("feed:", "as:", "ms:", "nt:", "st:");
+        if (Store.myProfile && s.author_id === Store.myProfile.id) Notif.adjust(id, next - old);
+      } catch {
+        s.skulls = prev;                          // ย้อนกลับถ้าบันทึกไม่ได้
+        if (old) Store.myScores[id] = old; else delete Store.myScores[id];
+        Store.saveScores();
+        this.refreshFire(s);
+        this.toast("ບັນທຶກໄຟບໍ່ສຳເລັດ");
+      }
     },
 
+    /* ---------- ฟีด ---------- */
     renderFeed() {
-      const list = document.getElementById("feedList");
+      const list = $("feedList");
+      const wrap = $("loadMoreWrap");
       if (!HAS_CLOUD) {
         list.innerHTML = `<div class="panel" style="text-align:center;color:var(--mute)">ກຳລັງລໍຖ້າການເຊື່ອມຕໍ່ຖານຂໍ້ມູນ (config.js)</div>`;
         return;
       }
-
-      const q = this.query.toLowerCase();
-      const filtered = Store.stories.filter(s => {
-        if (this.cat && s.category !== this.cat) return false;
-        if (q) {
-          const hay = (s.title + " " + s.body + " " + (s.anon ? "" : s.author_name)).toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      if (!filtered.length) {
-        list.innerHTML = `<div class="panel" style="text-align:center;color:var(--mute)">ຍັງບໍ່ມີເລື່ອງເລົ່າໃນໝວດນີ້ ມາເລີ່ມຂຽນເລື່ອງທຳອິດກັນເລີຍ</div>`;
-        document.getElementById("loadMoreWrap").innerHTML = "";
+      if (!Feed.items.length) {
+        wrap.innerHTML = "";
+        list.innerHTML = Feed.busy
+          ? `<div class="panel" style="text-align:center;color:var(--mute)">ກຳລັງໂຫຼດເລື່ອງເລົ່າ...</div>`
+          : Feed.err
+            ? `<div class="panel" style="text-align:center;color:var(--mute)">ໂຫຼດບໍ່ສຳເລັດ ກວດສອບອິນເຕີເນັດ<br><button class="btn sm" style="margin-top:10px" data-retry="1">ລອງໃໝ່</button></div>`
+            : `<div class="panel" style="text-align:center;color:var(--mute)">ຍັງບໍ່ມີເລື່ອງເລົ່າໃນໝວດນີ້ ມາເລີ່ມຂຽນເລື່ອງທຳອິດກັນເລີຍ</div>`;
         return;
       }
-
-      const slice = filtered.slice(0, this.visibleCount);
-      list.innerHTML = slice.map(s => {
-        const skulled = Store.skulledIds.has(s.id);
-        const cmCount = (Store.commentsByStory[s.id] || []).length;
+      list.innerHTML = Feed.items.map(s => {
+        const cmCount = Feed.counts[s.id] || 0;
         const preview = s.body.length > 210 ? s.body.slice(0, 210) + "..." : s.body;
         const authorHtml = s.anon
           ? `<span style="color:var(--mute)">ບໍ່ລະບຸຕົວຕົນ</span>`
@@ -608,7 +904,7 @@ nav.bottom button.on{color:#fff;font-weight:600}
             <p class="excerpt">${Sec.esc(preview)}</p>
             <div class="foot">
               <div class="foot-btns">
-                <button class="act ${skulled ? "on" : ""}" data-skull="${Sec.esc(s.id)}">${this.skullIcon(skulled)} <span>${s.skulls}</span></button>
+                ${this.fireBtnHtml(s)}
                 <button class="act" data-read="${Sec.esc(s.id)}">ຄຳຄິດເຫັນ (${cmCount})</button>
               </div>
               <button class="act" data-read="${Sec.esc(s.id)}">ອ່ານຕໍ່ →</button>
@@ -616,26 +912,37 @@ nav.bottom button.on{color:#fff;font-weight:600}
           </article>
         `;
       }).join("");
-
-      const moreWrap = document.getElementById("loadMoreWrap");
-      moreWrap.innerHTML = filtered.length > this.visibleCount
-        ? `<button class="btn sm" id="btnLoadMore">ໂຫຼດເລື່ອງເພີ່ມເຕີມ</button>`
+      wrap.innerHTML = Feed.more
+        ? `<button class="btn sm" data-more="1" ${Feed.busy ? "disabled" : ""}>${Feed.busy ? "ກຳລັງໂຫຼດ..." : "ໂຫຼດເລື່ອງເພີ່ມເຕີມ"}</button>`
         : "";
-      const btnMore = document.getElementById("btnLoadMore");
-      if (btnMore) btnMore.onclick = () => { this.visibleCount += CFG.PAGE_SIZE; this.renderFeed(); };
     },
 
-    openReader(storyId) {
-      const s = Store.stories.find(x => x.id === storyId);
-      if (!s) return;
-      const skulled = Store.skulledIds.has(s.id);
-      const comments = Store.commentsByStory[s.id] || [];
+    /* ---------- อ่านเรื่อง + คอมเมนต์ (Optimistic UI) ---------- */
+    drawComments(id) {
+      if (this.openId !== id) return;
+      const list = this._cm || [];
+      $("cmCount").textContent = list.length;
+      $("modalComments").innerHTML = list.length ? list.map(c => `
+        <div class="cm-item ${c._p ? "pend" : ""}">
+          <div class="cm-head"><b>${Sec.esc(c.author_name)}</b><span>${c._p ? "ກຳລັງສົ່ງ..." : timeAgo(c.created_at)}</span></div>
+          <div style="color:#c4c4cc;white-space:pre-line">${Sec.esc(c.text)}</div>
+        </div>`).join("")
+        : `<div style="color:var(--mute);font-size:.88rem;margin-bottom:10px">ຍັງບໍ່ມີຄຳຄິດເຫັນ</div>`;
+    },
+
+    async openReader(id) {
+      this.closeModal("notifModal");
+      let s;
+      try { s = await Store.fetchStory(id); } catch {}
+      if (!s) return this.toast("ບໍ່ພົບເລື່ອງນີ້");
+      this.openId = s.id;
+      this._cm = [];
       const me = Store.myProfile;
       const authorHtml = s.anon
         ? `<span>ບໍ່ລະບຸຕົວຕົນ</span>`
         : `<button class="author-link" data-author="${Sec.esc(s.author_id)}">${Sec.esc(s.author_name)}</button>`;
 
-      document.getElementById("readerContent").innerHTML = `
+      $("readerContent").innerHTML = `
         <div class="row" style="margin-bottom:10px">
           <div style="font-size:.84rem;color:var(--mute)">
             ${authorHtml} · ${Sec.esc(s.category)} ${s.province ? "· ແຂວງ" + Sec.esc(s.province) : ""} · ${timeAgo(s.created_at)}
@@ -645,18 +952,14 @@ nav.bottom button.on{color:#fff;font-weight:600}
         <h2 style="font:700 1.35rem/1.45 var(--serif);margin:0 0 14px;color:#fff">${Sec.esc(s.title)}</h2>
         <div style="color:#d4d4dc;white-space:pre-line;line-height:1.85;margin-bottom:18px">${Sec.esc(s.body)}</div>
         <div class="row" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:16px">
-          <button class="btn sm ${skulled ? "p" : ""}" id="modalSkullBtn">${this.skullIcon(skulled)} ໃຫ້ກະໂຫຼກ (${s.skulls})</button>
-          <button class="btn sm" id="modalShareBtn">ຄັດລອກລິ້ງ</button>
+          <div style="display:flex;align-items:center;gap:10px">
+            ${this.fireBtnHtml(s)}
+            <span style="font-size:.78rem;color:var(--dim)">ກົດຄ້າງແລ້ວຮູດ ເພື່ອເລືອກ 1–5 ໄຟ</span>
+          </div>
+          <div style="display:flex;gap:6px"><button class="btn sm" id="modalShareBtn">ແບ່ງປັນ</button><button class="btn sm" data-report="${Sec.esc(s.id)}">ລາຍງານ</button></div>
         </div>
-        <h4 style="margin:0 0 8px;font-size:.95rem">ຄຳຄິດເຫັນ (${comments.length})</h4>
-        <div id="modalComments">
-          ${comments.length ? comments.map(c => `
-            <div class="cm-item">
-              <div class="cm-head"><b>${Sec.esc(c.author_name)}</b><span>${timeAgo(c.created_at)}</span></div>
-              <div style="color:#c4c4cc">${Sec.esc(c.text)}</div>
-            </div>
-          `).join("") : `<div style="color:var(--mute);font-size:.88rem;margin-bottom:10px">ຍັງບໍ່ມີຄຳຄິດເຫັນ</div>`}
-        </div>
+        <h4 style="margin:0 0 8px;font-size:.95rem">ຄຳຄິດເຫັນ (<span id="cmCount">0</span>)</h4>
+        <div id="modalComments"><div style="color:var(--mute);font-size:.88rem;margin-bottom:10px">ກຳລັງໂຫຼດ...</div></div>
         ${me ? `
           <form id="commentForm" style="margin-top:12px">
             <textarea class="inp" id="cmText" required maxlength="600" style="min-height:74px" placeholder="ຂຽນຄຳຄິດເຫັນຢ່າງສຸພາບ..."></textarea>
@@ -675,75 +978,102 @@ nav.bottom button.on{color:#fff;font-weight:600}
         `}
       `;
 
-      document.getElementById("modalSkullBtn").onclick = async () => {
-        await this.toggleSkull(s.id);
-        this.openReader(s.id);
-      };
-      document.getElementById("modalShareBtn").onclick = () => {
+      $("modalShareBtn").onclick = async () => {
         const url = location.origin + location.pathname + "#story-" + s.id;
+        if (navigator.share) { try { await navigator.share({ title: s.title, url }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
         navigator.clipboard?.writeText(url);
         this.toast("ຄັດລອກລິ້ງເລື່ອງແລ້ວ");
       };
-      const cmLogin = document.getElementById("cmLoginBtn");
+      const cmLogin = $("cmLoginBtn");
       if (cmLogin) cmLogin.onclick = () => { this.closeModal("readerModal"); this.openAuth("login"); };
 
-      const cmForm = document.getElementById("commentForm");
+      const cmForm = $("commentForm");
       if (cmForm) {
         cmForm.onsubmit = async e => {
           e.preventDefault();
           const wait = Sec.checkRate("comment", CFG.COMMENT_COOLDOWN_MS);
           if (wait > 0) return this.toast(`ກະລຸນາລໍຖ້າ ${wait} ວິນາທີກ່ອນສົ່ງຄຳຄິດເຫັນໃໝ່`);
-          const txt = Sec.cleanText(document.getElementById("cmText").value, 600);
+          const input = $("cmText");
+          const txt = Sec.cleanText(input.value, 600);
           if (!txt) return;
-          const btn = document.getElementById("cmSubmitBtn");
-          btn.disabled = true;
+          const name = $("cmAnon").checked ? "ບໍ່ລະບຸຕົວຕົນ" : me.name;
+          const tmp = { id: "tmp" + Date.now(), author_id: me.id, author_name: name, text: txt, created_at: new Date().toISOString(), _p: 1 };
+          const list = this._cm;
+          list.push(tmp);
+          Feed.counts[s.id] = (Feed.counts[s.id] || 0) + 1;
+          input.value = "";
+          this.drawComments(s.id);
+          this.renderFeed();
           try {
-            const isAnon = document.getElementById("cmAnon").checked;
             const created = await SB.db("kn_comments", {
               method: "POST",
               auth: true,
-              body: {
-                story_id: s.id,
-                author_id: me.id,
-                author_name: isAnon ? "ບໍ່ລະບຸຕົວຕົນ" : me.name,
-                text: txt
-              }
+              body: { story_id: s.id, author_id: me.id, author_name: name, text: txt }
             });
-            if (!Store.commentsByStory[s.id]) Store.commentsByStory[s.id] = [];
-            Store.commentsByStory[s.id].push(created[0]);
-            this.openReader(s.id);
-            this.renderFeed();
-            this.toast("ສົ່ງຄຳຄິດເຫັນແລ້ວ");
+            Object.assign(tmp, created[0]); delete tmp._p;
+            Cache.bust("feed:", "nt:");
+            Cache.set("cm:" + s.id, list.filter(c => !c._p));
           } catch (err) {
+            const i = list.indexOf(tmp); if (i > -1) list.splice(i, 1);
+            Feed.counts[s.id] = Math.max(0, (Feed.counts[s.id] || 1) - 1);
+            input.value = txt;
+            this.renderFeed();
             this.toast("ບໍ່ສາມາດສົ່ງຄຳຄິດເຫັນໄດ້: " + err.message);
-          } finally {
-            btn.disabled = false;
           }
+          this.drawComments(s.id);
         };
       }
       this.openModal("readerModal");
+
+      try {
+        const rows = await Store.fetchComments(s.id);
+        if (this.openId !== s.id) return;
+        this._cm = rows.slice();
+        Feed.counts[s.id] = rows.length;
+        this.drawComments(s.id);
+      } catch {
+        if (this.openId === s.id) $("modalComments").innerHTML = `<div style="color:var(--mute);font-size:.88rem">ໂຫຼດຄຳຄິດເຫັນບໍ່ສຳເລັດ</div>`;
+      }
+    },
+
+    /* ---------- โปรไฟล์นักเขียน ---------- */
+    storyCardSimple(s, mineView) {
+      return `
+        <article class="story">
+          <div class="meta"><span>${Sec.esc(s.category)} ${mineView && s.anon ? "· ໂພສຕ໌ບໍ່ລະບຸຕົວຕົນ" : ""}</span><span>${timeAgo(s.created_at)}</span></div>
+          <h2 data-read="${Sec.esc(s.id)}">${Sec.esc(s.title)}</h2>
+          ${mineView ? "" : `<p class="excerpt">${Sec.esc(s.body.slice(0, 160))}...</p>`}
+          <div class="foot">
+            <span>ໄຟ ${s.skulls || 0}</span>
+            ${mineView
+              ? `<button class="btn danger sm" data-del="${Sec.esc(s.id)}">ລຶບເລື່ອງ</button>`
+              : `<button class="act" data-read="${Sec.esc(s.id)}">ອ່ານເລື່ອງ →</button>`}
+          </div>
+        </article>`;
     },
 
     async openAuthorProfile(authorId) {
       this.closeModal("readerModal");
-      document.getElementById("authorProfileBox").innerHTML = `<div class="panel" style="color:var(--mute)">ກຳລັງໂຫຼດໂປຣໄຟລ໌...</div>`;
+      $("authorProfileBox").innerHTML = `<div class="panel" style="color:var(--mute)">ກຳລັງໂຫຼດໂປຣໄຟລ໌...</div>`;
+      $("authorStoriesList").innerHTML = "";
       this.go("author");
 
-      const user = await Store.fetchAuthorProfile(authorId);
+      let user = null, stories = [];
+      try {
+        [user, stories] = await Promise.all([Store.fetchAuthorProfile(authorId), Store.storiesOf(authorId, true)]);
+      } catch {}
       if (!user) {
-        document.getElementById("authorProfileBox").innerHTML = `<div class="panel" style="color:var(--mute)">ບໍ່ພົບຂໍ້ມູນນັກຂຽນ</div>`;
+        $("authorProfileBox").innerHTML = `<div class="panel" style="color:var(--mute)">ບໍ່ພົບຂໍ້ມູນນັກຂຽນ</div>`;
         return;
       }
-
-      const publicStories = Store.stories.filter(s => s.author_id === authorId && !s.anon);
-      const totalSkulls = publicStories.reduce((acc, s) => acc + (s.skulls || 0), 0);
+      const totalSkulls = stories.reduce((acc, s) => acc + (s.skulls || 0), 0);
       const chipsHtml = (user.contacts || []).map(c => {
         const href = Sec.safeHref(c.type, c.val);
         if (!href) return "";
         return `<a class="chip" href="${Sec.esc(href)}" target="_blank" rel="noopener noreferrer">${Sec.esc(c.type)}: ${Sec.esc(c.label || c.val)}</a>`;
       }).join("");
 
-      document.getElementById("authorProfileBox").innerHTML = `
+      $("authorProfileBox").innerHTML = `
         <div class="prof-card">
           <div class="prof-head">
             <div class="avatar">${user.avatar ? `<img src="${Sec.esc(user.avatar)}" alt="">` : Sec.esc([...user.name][0] || "?")}</div>
@@ -755,35 +1085,44 @@ nav.bottom button.on{color:#fff;font-weight:600}
             </div>
           </div>
           <div class="stats">
-            <div><b>${publicStories.length}</b>ເລື່ອງທີ່ເຜີຍແຜ່</div>
-            <div><b>${totalSkulls}</b>ກະໂຫຼກສະສົມ</div>
+            <div><b>${stories.length}</b>ເລື່ອງທີ່ເຜີຍແຜ່</div>
+            <div><b>${totalSkulls}</b>ໄຟສະສົມ</div>
           </div>
         </div>
       `;
-
-      document.getElementById("authorStoriesList").innerHTML = publicStories.length
-        ? publicStories.map(s => `
-            <article class="story">
-              <div class="meta"><span>${Sec.esc(s.category)}</span><span>${timeAgo(s.created_at)}</span></div>
-              <h2 data-read="${Sec.esc(s.id)}">${Sec.esc(s.title)}</h2>
-              <p class="excerpt">${Sec.esc(s.body.slice(0, 160))}...</p>
-              <div class="foot"><span>ກະໂຫຼກ ${s.skulls} · ຄຳຄິດເຫັນ ${(Store.commentsByStory[s.id] || []).length}</span><button class="act" data-read="${Sec.esc(s.id)}">ອ່ານເລື່ອງ →</button></div>
-            </article>
-          `).join("")
+      $("authorStoriesList").innerHTML = stories.length
+        ? stories.map(s => this.storyCardSimple(s, false)).join("")
         : `<div class="panel" style="color:var(--mute);font-size:.9rem">ຍັງບໍ່ມີຜົນງານທີ່ເປີດເຜີຍນາມປາກກາ</div>`;
     },
 
+    /* ---------- โปรไฟล์ของฉัน ---------- */
+    async loadMyStories() {
+      const me = Store.myProfile;
+      const box = $("myStoriesList");
+      if (!me || !box) return;
+      try {
+        const stories = await Store.storiesOf(me.id, false);
+        if (!$("myStoriesList")) return;
+        const total = stories.reduce((a, s) => a + (s.skulls || 0), 0);
+        $("msCount").textContent = stories.length;
+        $("msSkull").textContent = total;
+        $("msTitle").textContent = stories.length;
+        box.innerHTML = stories.length
+          ? stories.map(s => this.storyCardSimple(s, true)).join("")
+          : `<div class="panel" style="color:var(--mute)">ເຈົ້າຍັງບໍ່ໄດ້ຂຽນເລື່ອງເທື່ອ</div>`;
+      } catch {
+        box.innerHTML = `<div class="panel" style="color:var(--mute)">ໂຫຼດບໍ່ສຳເລັດ</div>`;
+      }
+    },
+
     renderMyProfile() {
-      const box = document.getElementById("myProfileBox");
+      const box = $("myProfileBox");
       const me = Store.myProfile;
       if (!me) {
         box.innerHTML = `<div class="panel" style="text-align:center"><p>ກະລຸນາເຂົ້າສູ່ລະບົບກ່ອນ</p><button class="btn p" id="profLoginBtn">ເຂົ້າສູ່ລະບົບ</button></div>`;
-        document.getElementById("profLoginBtn").onclick = () => this.openAuth("login");
+        $("profLoginBtn").onclick = () => this.openAuth("login");
         return;
       }
-
-      const myStories = Store.stories.filter(s => s.author_id === me.id);
-      const totalSkulls = myStories.reduce((acc, s) => acc + (s.skulls || 0), 0);
 
       box.innerHTML = `
         <div class="prof-card">
@@ -798,8 +1137,8 @@ nav.bottom button.on{color:#fff;font-weight:600}
                 <button class="btn danger sm" id="btnLogout">ອອກຈາກລະບົບ</button>
               </div>
               <div class="stats">
-                <div><b>${myStories.length}</b>ເລື່ອງທັງໝົດ</div>
-                <div><b>${totalSkulls}</b>ກະໂຫຼກສະສົມ</div>
+                <div><b id="msCount">–</b>ເລື່ອງທັງໝົດ</div>
+                <div><b id="msSkull">–</b>ໄຟສະສົມ</div>
               </div>
             </div>
           </div>
@@ -835,25 +1174,12 @@ nav.bottom button.on{color:#fff;font-weight:600}
           </form>
         </div>
 
-        <h3 style="font:700 1.05rem var(--serif);margin:16px 0 10px">ເລື່ອງທີ່ຂ້ອຍຂຽນ (${myStories.length})</h3>
-        <div>
-          ${myStories.length ? myStories.map(s => `
-            <article class="story">
-              <div class="meta">
-                <span>${Sec.esc(s.category)} ${s.anon ? "· ໂພສຕ໌ບໍ່ລະບຸຕົວຕົນ" : ""}</span>
-                <span>${timeAgo(s.created_at)}</span>
-              </div>
-              <h2 data-read="${Sec.esc(s.id)}">${Sec.esc(s.title)}</h2>
-              <div class="foot">
-                <span>ກະໂຫຼກ ${s.skulls} · ຄຳຄິດເຫັນ ${(Store.commentsByStory[s.id] || []).length}</span>
-                <button class="btn danger sm" data-del="${Sec.esc(s.id)}">ລຶບເລື່ອງ</button>
-              </div>
-            </article>
-          `).join("") : `<div class="panel" style="color:var(--mute)">ເຈົ້າຍັງບໍ່ໄດ້ຂຽນເລື່ອງເທື່ອ</div>`}
-        </div>
+        <h3 style="font:700 1.05rem var(--serif);margin:16px 0 10px">ເລື່ອງທີ່ຂ້ອຍຂຽນ (<span id="msTitle">–</span>)</h3>
+        <div id="myStoriesList"><div class="panel" style="color:var(--mute)">ກຳລັງໂຫຼດ...</div></div>
       `;
+      this.loadMyStories();
 
-      const cWrap = document.getElementById("contactInputs");
+      const cWrap = $("contactInputs");
       const contacts = structuredClone(me.contacts || []);
       const drawContacts = () => {
         cWrap.innerHTML = contacts.map((c, idx) => `
@@ -879,14 +1205,14 @@ nav.bottom button.on{color:#fff;font-weight:600}
         const rem = e.target.dataset.crem;
         if (rem !== undefined) { contacts.splice(Number(rem), 1); drawContacts(); }
       };
-      document.getElementById("addContactBtn").onclick = () => {
+      $("addContactBtn").onclick = () => {
         if (contacts.length >= 6) return this.toast("ເພີ່ມໄດ້ສູງສຸດ 6 ຊ່ອງທາງ");
         contacts.push({ type: "WhatsApp", label: "", val: "" });
         drawContacts();
       };
 
       let nextAvatar = me.avatar || "";
-      document.getElementById("pfAvatar").onchange = e => {
+      $("pfAvatar").onchange = e => {
         const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
@@ -906,11 +1232,11 @@ nav.bottom button.on{color:#fff;font-weight:600}
         reader.readAsDataURL(file);
       };
 
-      document.getElementById("editProfForm").onsubmit = async e => {
+      $("editProfForm").onsubmit = async e => {
         e.preventDefault();
-        const newName = Sec.cleanText(document.getElementById("pfName").value, 32);
+        const newName = Sec.cleanText($("pfName").value, 32);
         if (!newName) return;
-        const btn = document.getElementById("saveProfBtn");
+        const btn = $("saveProfBtn");
         btn.disabled = true;
         try {
           const cleanContacts = contacts
@@ -923,14 +1249,15 @@ nav.bottom button.on{color:#fff;font-weight:600}
             query: `?id=eq.${me.id}`,
             body: {
               name: newName,
-              province: Sec.cleanText(document.getElementById("pfProv").value, 40),
-              bio: Sec.cleanText(document.getElementById("pfBio").value, 240),
+              province: Sec.cleanText($("pfProv").value, 40),
+              bio: Sec.cleanText($("pfBio").value, 240),
               avatar: nextAvatar,
               contacts: cleanContacts
             }
           });
           Store.myProfile = updated[0];
           Store.profiles[me.id] = updated[0];
+          Cache.bust("pf:");
           this.renderHeader();
           this.renderMyProfile();
           this.toast("ບັນທຶກໂປຣໄຟລ໌ແລ້ວ");
@@ -941,62 +1268,139 @@ nav.bottom button.on{color:#fff;font-weight:600}
         }
       };
 
-      document.getElementById("btnLogout").onclick = () => {
+      $("btnLogout").onclick = () => {
         SB.clearSession();
         Store.myProfile = null;
+        Notif.n = 0; Notif.items = [];
         this.renderHeader();
         this.go("feed");
         this.toast("ອອກຈາກລະບົບແລ້ວ");
       };
-    },
-
-    async toggleSkull(storyId) {
-      const s = Store.stories.find(x => x.id === storyId);
-      if (!s) return;
-      const already = Store.skulledIds.has(storyId);
-      const nextVal = Math.max(0, (s.skulls || 0) + (already ? -1 : 1));
-      if (already) Store.skulledIds.delete(storyId);
-      else Store.skulledIds.add(storyId);
-      s.skulls = nextVal;
-      localStorage.setItem("kh_skulls", JSON.stringify([...Store.skulledIds]));
-      this.renderFeed();
-
-      if (HAS_CLOUD) {
-        try {
-          await SB.db("kn_stories", {
-            method: "PATCH",
-            query: `?id=eq.${encodeURIComponent(storyId)}`,
-            body: { skulls: nextVal }
-          });
-        } catch {}
-      }
     }
   };
 
   /* =========================================================================
-     BOOTSTRAP & EVENT LISTENERS
+     FIRE: กดแตะ = เปิดแถบไฟ / กดค้าง 300ms แล้วรูด = เลือกระดับ ปล่อยนิ้ว = ยืนยัน
      ========================================================================= */
-  (async () => {
-    UI.renderHeader();
-    await Store.init();
-    UI.renderHeader();
-    UI.renderFeed();
-  })();
+  const TS = {
+    id: null, token: "",
+    mount() {
+      if (!CFG.TURNSTILE_SITE_KEY || this.id !== null) return;
+      const go = () => {
+        this.id = window.turnstile.render("#tsBox", {
+          sitekey: CFG.TURNSTILE_SITE_KEY, theme: "dark",
+          callback: t => { this.token = t; },
+          "expired-callback": () => { this.token = ""; }
+        });
+      };
+      if (window.turnstile) return go();
+      const sc = document.createElement("script");
+      sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      sc.async = true; sc.onload = go;
+      document.head.appendChild(sc);
+    },
+    reset() { this.token = ""; if (this.id !== null && window.turnstile) window.turnstile.reset(this.id); }
+  };
 
+  const Fire = {
+    pop: null, id: null, lv: 0, held: false, timer: null, downBtn: null,
+    build() {
+      this.pop = document.createElement("div");
+      this.pop.className = "fire-pop";
+      this.pop.innerHTML = [1, 2, 3, 4, 5].map(n =>
+        `<button type="button" class="fp" data-lv="${n}" aria-label="${n} ໄຟ">${UI.fireIcon()}</button>`).join("");
+      document.body.appendChild(this.pop);
+    },
+    open(btn) {
+      if (!this.pop) this.build();
+      this.id = btn.dataset.fire; this.lv = 0;
+      const r = btn.getBoundingClientRect();
+      this.pop.style.left = Math.max(8, Math.min(r.left, innerWidth - 252)) + "px";
+      this.pop.style.top = (r.top > 90 ? r.top - 62 : r.bottom + 8) + "px";
+      this.paint(Store.myScores[this.id] || 0, 0);
+      this.pop.classList.add("on");
+    },
+    close() { clearTimeout(this.timer); this.held = false; if (this.pop) this.pop.classList.remove("on"); },
+    isOpen() { return !!this.pop && this.pop.classList.contains("on"); },
+    paint(lit, cur) {
+      this.pop.querySelectorAll(".fp").forEach(el => {
+        const n = +el.dataset.lv;
+        el.classList.toggle("lit", n <= lit);
+        el.classList.toggle("cur", n === cur);
+      });
+    },
+    levelAt(x, y) {
+      const el = document.elementFromPoint(x, y)?.closest(".fp");
+      return el && this.pop.contains(el) ? +el.dataset.lv : 0;
+    },
+    hover(lv) {
+      if (!lv || lv === this.lv) return;
+      this.lv = lv; this.paint(lv, lv);
+      navigator.vibrate?.(8);   // Android เท่านั้น (iOS Safari ไม่รองรับ)
+    }
+  };
+
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest("[data-fire]");
+    if (b) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      Fire.downBtn = b;
+      clearTimeout(Fire.timer);
+      Fire.timer = setTimeout(() => { Fire.held = true; Fire.open(b); navigator.vibrate?.(12); }, 300);
+    } else if (Fire.isOpen() && !Fire.pop.contains(e.target)) Fire.close();
+  });
+  document.addEventListener("pointermove", e => {
+    if (Fire.held) Fire.hover(Fire.levelAt(e.clientX, e.clientY));
+  });
+  document.addEventListener("pointerup", () => {
+    clearTimeout(Fire.timer);
+    if (Fire.held) {                       // กดค้าง → ปล่อยนิ้วเพื่อยืนยัน
+      const lv = Fire.lv, id = Fire.id;
+      Fire.close(); Fire.downBtn = null;
+      if (lv) UI.setScore(id, lv);
+      return;
+    }
+    const b = Fire.downBtn; Fire.downBtn = null;
+    if (!b) return;
+    if (Fire.isOpen() && Fire.id === b.dataset.fire) Fire.close(); else Fire.open(b);   // แตะ → เปิดแถบค้างไว้
+  });
+  document.addEventListener("pointercancel", () => { Fire.close(); Fire.downBtn = null; });
+  document.addEventListener("contextmenu", e => {
+    if (e.target.closest("[data-fire],.fire-pop")) e.preventDefault();
+  });
+  window.addEventListener("scroll", () => { if (Fire.isOpen()) Fire.close(); }, { passive: true });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    Fire.close();
+    document.querySelectorAll(".modal.open").forEach(m => UI.closeModal(m.id));
+  });
+
+  /* =========================================================================
+     EVENTS
+     ========================================================================= */
   document.addEventListener("click", async e => {
+    const fp = e.target.closest(".fp");
+    if (fp) { const id = Fire.id; Fire.close(); await UI.setScore(id, +fp.dataset.lv); return; }
+
+    const fireBtn = e.target.closest("[data-fire]");
+    if (fireBtn) { if (e.detail === 0) Fire.open(fireBtn); return; }   // แป้นพิมพ์
+
     const nav = e.target.closest("[data-nav]");
     if (nav) { e.preventDefault(); UI.go(nav.dataset.nav); return; }
 
     const close = e.target.closest("[data-close]");
     if (close) { UI.closeModal(close.dataset.close); return; }
 
-    if (e.target.classList.contains("modal")) { e.target.classList.remove("open"); return; }
+    if (e.target.classList.contains("modal")) { UI.closeModal(e.target.id); return; }
+
+    if (e.target.closest("[data-retry]")) { Feed.load(true); return; }
+    if (e.target.closest("[data-random]")) { UI.randomStory(); return; }
+    const rp = e.target.closest("[data-report]");
+    if (rp) { UI.reportId = rp.dataset.report; UI.openModal("reportModal"); return; }
+    if (e.target.closest("[data-more]")) { if (!Feed.busy) Feed.load(false); return; }
 
     const readBtn = e.target.closest("[data-read]");
     if (readBtn) { UI.openReader(readBtn.dataset.read); return; }
-
-    const skullBtn = e.target.closest("[data-skull]");
-    if (skullBtn) { await UI.toggleSkull(skullBtn.dataset.skull); return; }
 
     const authorBtn = e.target.closest("[data-author]");
     if (authorBtn) { await UI.openAuthorProfile(authorBtn.dataset.author); return; }
@@ -1007,8 +1411,10 @@ nav.bottom button.on{color:#fff;font-weight:600}
       delBtn.disabled = true;
       try {
         await SB.db("kn_stories", { method: "DELETE", auth: true, query: `?id=eq.${encodeURIComponent(id)}` });
-        Store.stories = Store.stories.filter(s => s.id !== id);
-        UI.renderMyProfile();
+        delete Store.known[id];
+        Feed.items = Feed.items.filter(s => s.id !== id);
+        Cache.bust("feed:", "as:", "ms:", "nt:", "st:", "cm:");
+        UI.loadMyStories();
         UI.toast("ລຶບເລື່ອງແລ້ວ");
       } catch (err) {
         delBtn.disabled = false;
@@ -1017,65 +1423,70 @@ nav.bottom button.on{color:#fff;font-weight:600}
     }
   });
 
+  // สลับหมวดหมู่: Debounce กันกดรัว
+  const reloadFeed = debounce(() => Feed.load(true), 150);
   document.querySelectorAll(".tab").forEach(t => {
     t.onclick = () => {
       document.querySelectorAll(".tab").forEach(x => x.classList.remove("on"));
       t.classList.add("on");
       UI.cat = t.dataset.cat;
-      UI.visibleCount = CFG.PAGE_SIZE;
-      UI.renderFeed();
+      reloadFeed();
     };
   });
 
-  document.getElementById("toggleSearch").onclick = () => {
-    const box = document.getElementById("searchBox");
+  $("toggleSearch").onclick = () => {
+    const box = $("searchBox");
     box.classList.toggle("open");
-    if (box.classList.contains("open")) document.getElementById("searchInp").focus();
+    if (box.classList.contains("open")) $("searchInp").focus();
   };
-  document.getElementById("clearSearch").onclick = () => {
-    document.getElementById("searchInp").value = "";
-    UI.query = "";
-    document.getElementById("searchBox").classList.remove("open");
-    UI.renderFeed();
+  $("clearSearch").onclick = () => {
+    $("searchInp").value = "";
+    $("searchBox").classList.remove("open");
+    if (UI.query) { UI.query = ""; Feed.load(true); }
   };
-  document.getElementById("searchInp").oninput = e => {
+  const doSearch = debounce(() => Feed.load(true), 400);
+  $("searchInp").oninput = e => {
     UI.query = Sec.cleanText(e.target.value, 60);
-    UI.renderFeed();
+    doSearch();
   };
 
-  document.getElementById("switchAuthMode").onclick = () => {
+  $("switchAuthMode").onclick = () => {
     UI.openAuth(UI.authMode === "login" ? "register" : "login");
   };
 
-  document.getElementById("authForm").onsubmit = async e => {
+  $("authForm").onsubmit = async e => {
     e.preventDefault();
     if (!HAS_CLOUD) return UI.toast("ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ Supabase (config.js)");
-    const email = Sec.cleanText(document.getElementById("authEmail").value, 80).toLowerCase();
-    const password = document.getElementById("authPass").value;
-    const btn = document.getElementById("authSubmitBtn");
+    const email = Sec.cleanText($("authEmail").value, 80).toLowerCase();
+    const password = $("authPass").value;
+    const btn = $("authSubmitBtn");
+    const sec = CFG.TURNSTILE_SITE_KEY ? { gotrue_meta_security: { captcha_token: TS.token } } : {};
+    if (CFG.TURNSTILE_SITE_KEY && !TS.token) return UI.toast("ກະລຸນາລໍຖ້າການຢືນຢັນຕົວຕົນ ແລ້ວລອງໃໝ່");
     btn.disabled = true;
 
     try {
       if (UI.authMode === "register") {
-        const name = Sec.cleanText(document.getElementById("authName").value, 32) || email.split("@")[0];
-        const res = await SB.authReq("signup", { email, password, data: { name } });
+        const name = Sec.cleanText($("authName").value, 32) || email.split("@")[0];
+        const res = await SB.authReq("signup", { email, password, data: { name }, ...sec }).finally(() => TS.reset());
         if (res.access_token) {
           SB.saveSession(res);
           await Store.loadMyProfile();
           UI.closeModal("authModal");
           UI.renderHeader();
           UI.go("profile");
+          Notif.check();
           UI.toast("ສະໝັກສະມາຊິກສຳເລັດ");
         } else {
           UI.closeModal("authModal");
           UI.toast("ກະລຸນາກວດສອບອີເມວເພື່ອຢືນຢັນບັນຊີ ແລ້ວເຂົ້າສູ່ລະບົບ");
         }
       } else {
-        const res = await SB.authReq("token?grant_type=password", { email, password });
+        const res = await SB.authReq("token?grant_type=password", { email, password, ...sec }).finally(() => TS.reset());
         SB.saveSession(res);
         await Store.loadMyProfile();
         UI.closeModal("authModal");
         UI.renderHeader();
+        Notif.check();
         UI.toast("ຍິນດີຕ້ອນຮັບ, " + Store.myProfile.name);
       }
       e.target.reset();
@@ -1086,7 +1497,7 @@ nav.bottom button.on{color:#fff;font-weight:600}
     }
   };
 
-  document.getElementById("composerForm").onsubmit = async e => {
+  $("composerForm").onsubmit = async e => {
     e.preventDefault();
     const me = Store.myProfile;
     if (!me) return UI.toast("ກະລຸນາເຂົ້າສູ່ລະບົບກ່ອນ");
@@ -1094,17 +1505,17 @@ nav.bottom button.on{color:#fff;font-weight:600}
     const wait = Sec.checkRate("post", CFG.POST_COOLDOWN_MS);
     if (wait > 0) return UI.toast(`ກະລຸນາລໍຖ້າ ${wait} ວິນາທີກ່ອນໂພສຕ໌ເລື່ອງໃໝ່`);
 
-    const title = Sec.cleanText(document.getElementById("stTitle").value, 100);
-    const body = Sec.cleanText(document.getElementById("stBody").value, 8000);
-    const category = document.getElementById("stCat").value === "ລະບາຍໃຈ" ? "ລະບາຍໃຈ" : "ເລື່ອງຜີ";
-    const province = Sec.cleanText(document.getElementById("stProv").value, 40);
-    const anon = document.getElementById("stAnon").checked;
+    const title = Sec.cleanText($("stTitle").value, 100);
+    const body = Sec.cleanText($("stBody").value, 8000);
+    const category = $("stCat").value === "ລະບາຍໃຈ" ? "ລະບາຍໃຈ" : "ເລື່ອງຜີ";
+    const province = Sec.cleanText($("stProv").value, 40);
+    const anon = $("stAnon").checked;
 
     if (title.length < 3 || body.length < 15) {
       return UI.toast("ກະລຸນາຂຽນຫົວຂໍ້ ແລະ ເນື້ອຫາໃຫ້ຄົບຖ້ວນ");
     }
 
-    const btn = document.getElementById("publishBtn");
+    const btn = $("publishBtn");
     btn.disabled = true;
     try {
       const created = await SB.db("kn_stories", {
@@ -1121,7 +1532,10 @@ nav.bottom button.on{color:#fff;font-weight:600}
           skulls: 0
         }
       });
-      Store.stories.unshift(created[0]);
+      Cache.bust("feed:", "ms:", "as:", "nt:");
+      const s = Store.reg(created)[0];
+      Notif.adjust(s.id, 0);
+      if ((!UI.cat || UI.cat === category) && !UI.query) Feed.items.unshift(s);
       e.target.reset();
       UI.closeModal("composerModal");
       UI.go("feed");
@@ -1133,13 +1547,63 @@ nav.bottom button.on{color:#fff;font-weight:600}
     }
   };
 
-  document.getElementById("contactForm").onsubmit = e => {
+  $("contactForm").onsubmit = async e => {
     e.preventDefault();
+    if (!HAS_CLOUD) return UI.toast("ຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ Supabase (config.js)");
     const wait = Sec.checkRate("contact", 15000);
     if (wait > 0) return UI.toast(`ກະລຸນາລໍຖ້າ ${wait} ວິນາທີ`);
-    e.target.reset();
-    UI.toast("ສົ່ງຂໍ້ຄວາມຫາຜູ້ດູແລແລ້ວ ຂອບໃຈ");
+    const detail = Sec.cleanText($("ctMsg").value, 1000);
+    if (!detail) return;
+    try {
+      await SB.db("kn_reports", { method: "POST", prefer: "return=minimal", body: {
+        kind: "contact", reason: Sec.cleanText($("ctType").value, 100), detail,
+        reporter_id: Store.myProfile ? Store.myProfile.id : null
+      } });
+      e.target.reset();
+      UI.toast("ສົ່ງຂໍ້ຄວາມຫາຜູ້ດູແລແລ້ວ ຂອບໃຈ");
+    } catch (err) {
+      UI.toast("ສົ່ງບໍ່ສຳເລັດ: " + err.message);
+    }
   };
+
+  $("reportForm").onsubmit = async e => {
+    e.preventDefault();
+    if (!HAS_CLOUD || !UI.reportId) return;
+    const wait = Sec.checkRate("report", 15000);
+    if (wait > 0) return UI.toast(`ກະລຸນາລໍຖ້າ ${wait} ວິນາທີ`);
+    const btn = $("rpBtn");
+    btn.disabled = true;
+    try {
+      await SB.db("kn_reports", { method: "POST", prefer: "return=minimal", body: {
+        kind: "report", story_id: UI.reportId, reason: Sec.cleanText($("rpReason").value, 100),
+        detail: Sec.cleanText($("rpDetail").value, 500),
+        reporter_id: Store.myProfile ? Store.myProfile.id : null
+      } });
+      e.target.reset();
+      UI.closeModal("reportModal");
+      UI.toast("ສົ່ງລາຍງານແລ້ວ ຂອບໃຈທີ່ຊ່ວຍດູແລຊຸມຊົນ");
+    } catch (err) {
+      UI.toast("ສົ່ງບໍ່ສຳເລັດ: " + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  /* =========================================================================
+     BOOTSTRAP
+     ========================================================================= */
+  (async () => {
+    UI.renderHeader();
+    if (HAS_CLOUD) Feed.load(true); else UI.renderFeed();   // โหลดฟีดคู่ขนานกับการโหลดโปรไฟล์
+    try { await Store.init(); } catch {}
+    UI.renderHeader();
+    Notif.check();
+    const m = location.hash.match(/^#story-([\w-]{8,64})$/);
+    if (m && HAS_CLOUD) UI.openReader(m[1]);
+  })();
+
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) Notif.check(); });
+  setInterval(() => { if (!document.hidden) Notif.check(); }, 180000);
 })();
 </script>
 </body>
