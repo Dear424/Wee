@@ -307,6 +307,9 @@ nav.bottom button.on{color:#fff;font-weight:600}
     COMMENT_COOLDOWN_MS: 8000
   }, window.KH_CONFIG || {});
 
+  // ตัด /rest/v1/ และเครื่องหมาย / ท้ายลิงก์ออกอัตโนมัติ
+  CFG.SUPABASE_URL = CFG.SUPABASE_URL.trim().replace(/\/rest\/v1\/?$/i, "").replace(/\/+$/, "");
+
   const HAS_CLOUD = Boolean(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && CFG.SUPABASE_URL.startsWith("http"));
 
   const Sec = {
