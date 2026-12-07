@@ -539,6 +539,19 @@ nav.bottom button.on{color:#fff;font-weight:600}
         throw new Error(json.message || "Database error");
       }
       return json;
+    },
+    async rpc(fn, body) {
+      const res = await fetch(`${CFG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+        method: "POST",
+        headers: this.headers(Boolean(this.token)),
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        let json = {};
+        try { json = text ? JSON.parse(text) : {}; } catch {}
+        throw new Error(json.message || "RPC error");
+      }
     }
   };
 
@@ -852,16 +865,18 @@ nav.bottom button.on{color:#fff;font-weight:600}
       if (!s) return;
       const old = Store.myScores[id] || 0;
       const next = lv === old ? 0 : lv;          // แตะระดับเดิมซ้ำ = ยกเลิก
+      const delta = next - old;
+      if (delta === 0) return;
       const prev = s.skulls || 0;
-      s.skulls = Math.max(0, prev + next - old);
+      s.skulls = Math.max(0, prev + delta);
       if (next) Store.myScores[id] = next; else delete Store.myScores[id];
       Store.saveScores();
       this.refreshFire(s, !!next);
       if (!HAS_CLOUD) return;
       try {
-        await SB.db("kn_stories", { method: "PATCH", query: `?id=eq.${encodeURIComponent(id)}`, body: { skulls: s.skulls } });
+        await SB.rpc("adjust_story_fire", { p_story_id: id, p_delta: delta });
         Cache.bust("feed:", "as:", "ms:", "nt:", "st:");
-        if (Store.myProfile && s.author_id === Store.myProfile.id) Notif.adjust(id, next - old);
+        if (Store.myProfile && s.author_id === Store.myProfile.id) Notif.adjust(id, delta);
       } catch {
         s.skulls = prev;                          // ย้อนกลับถ้าบันทึกไม่ได้
         if (old) Store.myScores[id] = old; else delete Store.myScores[id];
